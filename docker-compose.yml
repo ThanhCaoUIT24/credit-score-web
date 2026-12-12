@@ -1,0 +1,18 @@
+services:
+  credit-score-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: credit-score-web:1.0.0
+    container_name: credit-score-web
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      ARTIFACT_DIR: /app/artifacts
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
+      CATBOOST_THREADS: ${CATBOOST_THREADS:-1}
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    restart: unless-stopped

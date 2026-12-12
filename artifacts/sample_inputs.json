@@ -1,0 +1,167 @@
+[
+  {
+    "raw_input": {
+      "Month": "September",
+      "Age": "23",
+      "Occupation": "Scientist",
+      "Annual_Income": "19114.12",
+      "Monthly_Inhand_Salary": 1824.8433333333328,
+      "Num_Bank_Accounts": 3,
+      "Num_Credit_Card": 4,
+      "Interest_Rate": 3,
+      "Num_of_Loan": "4",
+      "Type_of_Loan": "Auto Loan, Credit-Builder Loan, Personal Loan, and Home Equity Loan",
+      "Delay_from_due_date": 3,
+      "Num_of_Delayed_Payment": "7",
+      "Changed_Credit_Limit": "11.27",
+      "Num_Credit_Inquiries": 2022.0,
+      "Credit_Mix": "Good",
+      "Outstanding_Debt": "809.98",
+      "Credit_Utilization_Ratio": 35.03040185583525,
+      "Credit_History_Age": "22 Years and 9 Months",
+      "Payment_of_Min_Amount": "No",
+      "Total_EMI_per_month": 49.57494921489417,
+      "Amount_invested_monthly": "236.64268203272135",
+      "Payment_Behaviour": "Low_spent_Small_value_payments",
+      "Monthly_Balance": "186.26670208571772"
+    },
+    "expected_prediction": "Good",
+    "expected_probabilities": {
+      "Good": 0.688314,
+      "Poor": 0.094312,
+      "Standard": 0.217373
+    }
+  },
+  {
+    "raw_input": {
+      "Month": "October",
+      "Age": "24",
+      "Occupation": "Scientist",
+      "Annual_Income": "19114.12",
+      "Monthly_Inhand_Salary": 1824.8433333333328,
+      "Num_Bank_Accounts": 3,
+      "Num_Credit_Card": 4,
+      "Interest_Rate": 3,
+      "Num_of_Loan": "4",
+      "Type_of_Loan": "Auto Loan, Credit-Builder Loan, Personal Loan, and Home Equity Loan",
+      "Delay_from_due_date": 3,
+      "Num_of_Delayed_Payment": "9",
+      "Changed_Credit_Limit": "13.27",
+      "Num_Credit_Inquiries": 4.0,
+      "Credit_Mix": "Good",
+      "Outstanding_Debt": "809.98",
+      "Credit_Utilization_Ratio": 33.053114497012245,
+      "Credit_History_Age": "22 Years and 10 Months",
+      "Payment_of_Min_Amount": "No",
+      "Total_EMI_per_month": 49.57494921489417,
+      "Amount_invested_monthly": "21.465380264657146",
+      "Payment_Behaviour": "High_spent_Medium_value_payments",
+      "Monthly_Balance": "361.44400385378196"
+    },
+    "expected_prediction": "Good",
+    "expected_probabilities": {
+      "Good": 0.823353,
+      "Poor": 0.049475,
+      "Standard": 0.127172
+    }
+  },
+  {
+    "raw_input": {
+      "Month": "November",
+      "Age": "24",
+      "Occupation": "Scientist",
+      "Annual_Income": "19114.12",
+      "Monthly_Inhand_Salary": 1824.8433333333328,
+      "Num_Bank_Accounts": 3,
+      "Num_Credit_Card": 4,
+      "Interest_Rate": 3,
+      "Num_of_Loan": "4",
+      "Type_of_Loan": "Auto Loan, Credit-Builder Loan, Personal Loan, and Home Equity Loan",
+      "Delay_from_due_date": -1,
+      "Num_of_Delayed_Payment": "4",
+      "Changed_Credit_Limit": "12.27",
+      "Num_Credit_Inquiries": 4.0,
+      "Credit_Mix": "Good",
+      "Outstanding_Debt": "809.98",
+      "Credit_Utilization_Ratio": 33.811894118574465,
+      "Credit_History_Age": null,
+      "Payment_of_Min_Amount": "No",
+      "Total_EMI_per_month": 49.57494921489417,
+      "Amount_invested_monthly": "148.23393788500925",
+      "Payment_Behaviour": "Low_spent_Medium_value_payments",
+      "Monthly_Balance": "264.67544623342997"
+    },
+    "expected_prediction": "Good",
+    "expected_probabilities": {
+      "Good": 0.655271,
+      "Poor": 0.078115,
+      "Standard": 0.266613
+    }
+  },
+  {
+    "raw_input": {
+      "Month": "December",
+      "Age": "24_",
+      "Occupation": "Scientist",
+      "Annual_Income": "19114.12",
+      "Monthly_Inhand_Salary": null,
+      "Num_Bank_Accounts": 3,
+      "Num_Credit_Card": 4,
+      "Interest_Rate": 3,
+      "Num_of_Loan": "4",
+      "Type_of_Loan": "Auto Loan, Credit-Builder Loan, Personal Loan, and Home Equity Loan",
+      "Delay_from_due_date": 4,
+      "Num_of_Delayed_Payment": "5",
+      "Changed_Credit_Limit": "11.27",
+      "Num_Credit_Inquiries": 4.0,
+      "Credit_Mix": "Good",
+      "Outstanding_Debt": "809.98",
+      "Credit_Utilization_Ratio": 32.430559017296765,
+      "Credit_History_Age": "23 Years and 0 Months",
+      "Payment_of_Min_Amount": "No",
+      "Total_EMI_per_month": 49.57494921489417,
+      "Amount_invested_monthly": "39.08251089460281",
+      "Payment_Behaviour": "High_spent_Medium_value_payments",
+      "Monthly_Balance": "343.82687322383634"
+    },
+    "expected_prediction": "Good",
+    "expected_probabilities": {
+      "Good": 0.807566,
+      "Poor": 0.051586,
+      "Standard": 0.140848
+    }
+  },
+  {
+    "raw_input": {
+      "Month": "September",
+      "Age": "28",
+      "Occupation": "_______",
+      "Annual_Income": "34847.84",
+      "Monthly_Inhand_Salary": 3037.986666666666,
+      "Num_Bank_Accounts": 2,
+      "Num_Credit_Card": 4,
+      "Interest_Rate": 6,
+      "Num_of_Loan": "1",
+      "Type_of_Loan": "Credit-Builder Loan",
+      "Delay_from_due_date": 3,
+      "Num_of_Delayed_Payment": "1",
+      "Changed_Credit_Limit": "5.42",
+      "Num_Credit_Inquiries": 5.0,
+      "Credit_Mix": "Good",
+      "Outstanding_Debt": "605.03",
+      "Credit_Utilization_Ratio": 25.92682170377555,
+      "Credit_History_Age": "27 Years and 3 Months",
+      "Payment_of_Min_Amount": "No",
+      "Total_EMI_per_month": 18.816214573128885,
+      "Amount_invested_monthly": "39.684018417945296",
+      "Payment_Behaviour": "High_spent_Large_value_payments",
+      "Monthly_Balance": "485.2984336755923"
+    },
+    "expected_prediction": "Good",
+    "expected_probabilities": {
+      "Good": 0.778474,
+      "Poor": 0.045029,
+      "Standard": 0.176497
+    }
+  }
+]

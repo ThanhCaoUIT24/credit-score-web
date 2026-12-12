@@ -1,0 +1,18 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.env
+
+# Training, docs, and non-serving files
+train_model.py
+deploy_artifacts/
+tests/
+dao-tien-hoa/
+triethoc.txt
+*.png
+*.csv
+

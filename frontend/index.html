@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Score Predictor — CatBoost AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          Đánh giá Điểm Tín Dụng Cá Nhân
+        </h1>
+        <p class="text-sm text-slate-500">
+          Dự đoán phân hạng tín dụng (Good / Standard / Poor) bằng mô hình CatBoost
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="status-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="status-text">Đang kiểm tra API...</span>
+        </span>
+        <a href="/docs" target="_blank" rel="noopener noreferrer"
+           class="text-xs font-medium text-indigo-600 hover:text-indigo-700 border border-indigo-200 bg-indigo-50 px-3 py-1.5 rounded-lg transition">
+          API Docs
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Action Toolbar -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div class="text-sm text-slate-600">
+        Nhập hồ sơ tài chính bên dưới hoặc dùng mẫu có sẵn để thử nhanh mô hình.
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="fill-sample-btn" type="button"
+                class="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+          Điền dữ liệu mẫu
+        </button>
+        <button id="reset-form-btn" type="button"
+                class="px-4 py-2 text-sm font-medium rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 transition">
+          Đặt lại
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Form Section -->
+      <form id="predict-form" class="lg:col-span-7 space-y-6">
+        <!-- Group 1: Personal Info -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+          <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+            Thông tin cá nhân & Kỳ đánh giá
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="Age" class="block text-xs font-medium text-slate-700 mb-1">Tuổi (18–100)</label>
+              <input id="Age" name="Age" type="number" min="18" max="100" step="1" required
+                     placeholder="32"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Occupation" class="block text-xs font-medium text-slate-700 mb-1">Nghề nghiệp</label>
+              <select id="Occupation" name="Occupation"
+                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+              </select>
+            </div>
+            <div>
+              <label for="Month" class="block text-xs font-medium text-slate-700 mb-1">Tháng đánh giá</label>
+              <select id="Month" name="Month"
+                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Group 2: Income & Spending -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+          <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+            Thu nhập, Dòng tiền & Hành vi chi tiêu
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="Annual_Income" class="block text-xs font-medium text-slate-700 mb-1">Thu nhập hàng năm ($)</label>
+              <input id="Annual_Income" name="Annual_Income" type="number" min="0" step="any" required
+                     placeholder="60000"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Monthly_Inhand_Salary" class="block text-xs font-medium text-slate-700 mb-1">Lương thực nhận / tháng ($)</label>
+              <input id="Monthly_Inhand_Salary" name="Monthly_Inhand_Salary" type="number" min="0" step="any" required
+                     placeholder="4800"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Total_EMI_per_month" class="block text-xs font-medium text-slate-700 mb-1">Tổng trả góp EMI / tháng ($)</label>
+              <input id="Total_EMI_per_month" name="Total_EMI_per_month" type="number" min="0" step="any" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Amount_invested_monthly" class="block text-xs font-medium text-slate-700 mb-1">Số tiền đầu tư / tháng ($)</label>
+              <input id="Amount_invested_monthly" name="Amount_invested_monthly" type="number" min="0" step="any" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Monthly_Balance" class="block text-xs font-medium text-slate-700 mb-1">Số dư cuối tháng ($)</label>
+              <input id="Monthly_Balance" name="Monthly_Balance" type="number" step="any" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="Spent" class="block text-xs font-medium text-slate-700 mb-1">Mức chi tiêu</label>
+                <select id="Spent" name="Spent"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                </select>
+              </div>
+              <div>
+                <label for="Value_Payments" class="block text-xs font-medium text-slate-700 mb-1">Giá trị giao dịch</label>
+                <select id="Value_Payments" name="Value_Payments"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Group 3: Credit Accounts, Debt & History -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+          <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">3</span>
+            Tài khoản, Khoản vay & Lịch sử tín dụng
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+            <div>
+              <label for="Num_Bank_Accounts" class="block text-xs font-medium text-slate-700 mb-1">Số tài khoản ngân hàng</label>
+              <input id="Num_Bank_Accounts" name="Num_Bank_Accounts" type="number" min="0" step="1" value="2"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Num_Credit_Card" class="block text-xs font-medium text-slate-700 mb-1">Số thẻ tín dụng</label>
+              <input id="Num_Credit_Card" name="Num_Credit_Card" type="number" min="0" step="1" value="3"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Interest_Rate" class="block text-xs font-medium text-slate-700 mb-1">Lãi suất trung bình (%)</label>
+              <input id="Interest_Rate" name="Interest_Rate" type="number" min="0" step="any" required
+                     placeholder="10.5"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Num_of_Loan" class="block text-xs font-medium text-slate-700 mb-1">Số lượng khoản vay</label>
+              <input id="Num_of_Loan" name="Num_of_Loan" type="number" min="0" step="1" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Delay_from_due_date" class="block text-xs font-medium text-slate-700 mb-1">Số ngày trễ hạn TB</label>
+              <input id="Delay_from_due_date" name="Delay_from_due_date" type="number" min="0" step="1" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Num_of_Delayed_Payment" class="block text-xs font-medium text-slate-700 mb-1">Số lần thanh toán trễ</label>
+              <input id="Num_of_Delayed_Payment" name="Num_of_Delayed_Payment" type="number" min="0" step="1" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Changed_Credit_Limit" class="block text-xs font-medium text-slate-700 mb-1">Thay đổi hạn mức (%)</label>
+              <input id="Changed_Credit_Limit" name="Changed_Credit_Limit" type="number" step="any" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Num_Credit_Inquiries" class="block text-xs font-medium text-slate-700 mb-1">Số lần tra cứu tín dụng</label>
+              <input id="Num_Credit_Inquiries" name="Num_Credit_Inquiries" type="number" min="0" step="1" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Outstanding_Debt" class="block text-xs font-medium text-slate-700 mb-1">Tổng dư nợ hiện tại ($)</label>
+              <input id="Outstanding_Debt" name="Outstanding_Debt" type="number" min="0" step="any" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Credit_Utilization_Ratio" class="block text-xs font-medium text-slate-700 mb-1">Tỷ lệ dùng hạn mức (%)</label>
+              <input id="Credit_Utilization_Ratio" name="Credit_Utilization_Ratio" type="number" min="0" max="100" step="any" required
+                     placeholder="30"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Credit_Mix" class="block text-xs font-medium text-slate-700 mb-1">Cơ cấu tín dụng (Credit Mix)</label>
+              <select id="Credit_Mix" name="Credit_Mix"
+                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+              </select>
+            </div>
+            <div>
+              <label for="Payment_of_Min_Amount" class="block text-xs font-medium text-slate-700 mb-1">Thanh toán tối thiểu</label>
+              <select id="Payment_of_Min_Amount" name="Payment_of_Min_Amount"
+                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <div>
+              <label for="Credit_History_Years" class="block text-xs font-medium text-slate-700 mb-1">Tuổi lịch sử tín dụng — Số năm</label>
+              <input id="Credit_History_Years" name="Credit_History_Years" type="number" min="0" max="100" step="1" value="5"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label for="Credit_History_Months_Part" class="block text-xs font-medium text-slate-700 mb-1">Tuổi lịch sử tín dụng — Số tháng lẻ (0–11)</label>
+              <input id="Credit_History_Months_Part" name="Credit_History_Months_Part" type="number" min="0" max="11" step="1" value="0"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-xs font-medium text-slate-700 mb-2">Các loại khoản vay đang có</span>
+            <div id="loan-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+          </div>
+        </section>
+
+        <button id="submit-btn" type="submit"
+                class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-base shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed">
+          Dự đoán Điểm Tín Dụng
+        </button>
+      </form>
+
+      <!-- Result Section -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+        <!-- Error Alert -->
+        <div id="error-box" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">
+            AI
+          </div>
+          <h3 class="text-base font-semibold text-slate-900 mb-1">Chưa có kết quả dự đoán</h3>
+          <p class="text-sm text-slate-500">
+            Hãy điền thông tin hoặc bấm <strong>Điền dữ liệu mẫu</strong>, sau đó nhấn nút <strong>Dự đoán Điểm Tín Dụng</strong>.
+          </p>
+        </div>
+
+        <!-- Prediction Card -->
+        <div id="result-card" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider font-semibold text-slate-400">Kết quả phân loại</p>
+              <div class="mt-2 flex items-center gap-3">
+                <span id="score-badge" class="px-4 py-1.5 rounded-full text-lg font-bold"></span>
+                <span id="confidence-text" class="text-sm font-medium text-slate-600"></span>
+              </div>
+            </div>
+            <div class="text-right text-xs text-slate-400">
+              <div id="meta-version"></div>
+              <div id="meta-latency"></div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-3">Xác suất từng phân hạng</h3>
+            <div id="proba-bars" class="space-y-3"></div>
+          </div>
+
+          <div>
+            <h3 class="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-3">Chỉ số tài chính trích xuất</h3>
+            <div id="financial-grid" class="grid grid-cols-2 gap-3"></div>
+          </div>
+
+          <p class="text-xs text-slate-400 border-t border-slate-100 pt-3">
+            Lưu ý: Kết quả được sinh bởi mô hình Machine Learning phục vụ tham khảo, không thay thế quyết định thẩm định tín dụng chính thức.
+          </p>
+        </div>
+
+        <!-- Model Info Card -->
+        <div id="model-info-card" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-slate-900">Thông số mô hình đang phục vụ</h3>
+          <div id="model-metrics" class="text-xs text-slate-600 space-y-1"></div>
+          <div>
+            <p class="text-xs font-medium text-slate-700 mb-1.5">Top yếu tố ảnh hưởng mạnh nhất:</p>
+            <div id="top-features" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+

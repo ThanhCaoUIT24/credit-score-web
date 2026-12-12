@@ -1,0 +1,15 @@
+# Python / virtualenv
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+.pytest_cache/
+.env
+
+# Unrelated personal files & duplicate artifacts
+dao-tien-hoa/
+deploy_artifacts/
+triethoc.txt
+*.png
+*.csv
+
